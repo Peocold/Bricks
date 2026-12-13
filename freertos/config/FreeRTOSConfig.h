@@ -73,6 +73,7 @@
  * dynamic allocation.
  */
 #define configSUPPORT_STATIC_ALLOCATION            1
+#define configKERNEL_PROVIDED_STATIC_MEMORY        1
 #define configSUPPORT_DYNAMIC_ALLOCATION           1
 
 #define configRECORD_STACK_HIGH_ADDRESS            1
@@ -128,9 +129,6 @@ void vConfigureTimerForRunTimeStats( void );    /* Prototype of function that in
 #define INCLUDE_xTimerPendFunctionCall            1
 #define INCLUDE_xTaskAbortDelay                   1
 
-#define projCOVERAGE_TEST 0
-#define projENABLE_TRACING 0
-
 #define configINCLUDE_MESSAGE_BUFFER_AMP_DEMO     0
 #if ( configINCLUDE_MESSAGE_BUFFER_AMP_DEMO == 1 )
     extern void vGenerateCoreBInterrupt( void * xUpdatedMessageBuffer );
@@ -143,6 +141,8 @@ extern void vAssertCalled( const char * const pcFileName,
 /* projCOVERAGE_TEST should be defined on the command line so this file can be
  * used with multiple project configurations.  If it is
  */
+#define projCOVERAGE_TEST 0
+#define projENABLE_TRACING 0
 #ifndef projCOVERAGE_TEST
     #error projCOVERAGE_TEST should be defined to 1 or 0 on the command line.
 #endif

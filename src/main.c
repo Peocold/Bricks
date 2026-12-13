@@ -6,5 +6,6 @@
 
 int main(const char *argv[], int argc)
 {
+    vTaskStartScheduler();
     return 0;
 }
