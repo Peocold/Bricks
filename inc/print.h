@@ -26,6 +26,8 @@ typedef struct Plane_struct_t
     uint8_t y;
 } Plane_t;
 
+void Print_Init(void);
+void vPrintScreenTask(TimerHandle_t xTimer);
 void vBrickRefreshTask(TimerHandle_t xTimer);
 void vBulletRefreshTask(TimerHandle_t xTimer);
 

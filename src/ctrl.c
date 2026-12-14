@@ -13,43 +13,47 @@ void vPlaneMoveTask(void *pvParameter)
     
     for(;;)
     {
-        xQueueReceive(xMoveQueue, (void*)(&CtrlKey), xDelay20ms);
-        if(RxState > 0)
+        if(GameInfo.state == START)
         {
-            Print_Content[Plane.y][Plane.x] = ' ';
-            Print_Content[Plane.y][Plane.x+1] = ' ';
-            switch(CtrlKey)
+            RxState = xQueueReceive(xMoveQueue, &CtrlKey, xDelay20ms);
+            if(RxState > 0)
             {
-                case 'w': case 'W':
-                    if(Plane.y > 0)
-                    {
-                        Plane.y--;
-                    }
-                    break;
-                case 's': case 'S':
-                    if(Plane.y < GAME_WIDTH - 1)
-                    {
-                        Plane.y++;
-                    }
-                    break;
-                case 'a': case 'A':
-                    if(Plane.x > 0)
-                    {
-                        Plane.x--;
-                    }
-                    break;
-                case 'd': case 'D':
-                    if(Plane.x < GAME_HEIGHT - 3)
-                    {
-                        Plane.x++;
-                    }
-                    break;
-                default:
-                    break;
+                Print_Content[Plane.y][Plane.x] = ' ';
+                Print_Content[Plane.y][Plane.x+1] = ' ';
+                switch(CtrlKey)
+                {
+                    case 'w': case 'W':
+                        if(Plane.y > 0)
+                        {
+                            Plane.y--;
+                        }
+                        break;
+                    case 's': case 'S':
+                        if(Plane.y < GAME_WIDTH - 1)
+                        {
+                            Plane.y++;
+                        }
+                        break;
+                    case 'a': case 'A':
+                        if(Plane.x > 0)
+                        {
+                            Plane.x--;
+                        }
+                        break;
+                    case 'd': case 'D':
+                        if(Plane.x < GAME_HEIGHT - 3)
+                        {
+                            Plane.x++;
+                        }
+                        break;
+                    default:
+                        break;
+                }
+                Print_Content[Plane.y][Plane.x] = '=';
+                Print_Content[Plane.y][Plane.x+1] = '=';
             }
-            Print_Content[Plane.y][Plane.x] = '=';
-            Print_Content[Plane.y][Plane.x+1] = '=';
         }
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
 
@@ -59,11 +63,15 @@ void vShootTask(void *pvParameter)
     
     for(;;)
     {
-        uint32_t ulRxState = ulTaskNotifyTake(pdTRUE, xDelay20ms);
-        if(ulRxState > 0)
+        if(GameInfo.state == START)
         {
-            Print_Content[Plane.y-1][Plane.x] = '|';
-            Print_Content[Plane.y-1][Plane.x+1] = '|';
+            uint32_t ulRxState = ulTaskNotifyTake(pdTRUE, xDelay20ms);
+            if(ulRxState > 0)
+            {
+                Print_Content[Plane.y-1][Plane.x] = '|';
+                Print_Content[Plane.y-1][Plane.x+1] = '|';
+            }
         }
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }

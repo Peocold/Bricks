@@ -15,7 +15,10 @@ TaskHandle_t xShootTaskHandle = NULL;
 
 int main(const char *argv[], int argc)
 {
-    xMoveQueue = xQueueCreate(1,1);
+    Term_Init();
+    Print_Init();
+    
+    xMoveQueue = xQueueCreate(5, sizeof(uint8_t));
 
     xTaskCreate(vReadKeyTask,
                 "Read Key",
@@ -28,14 +31,14 @@ int main(const char *argv[], int argc)
                 "Plane Move",
                 configMINIMAL_STACK_SIZE,
                 NULL,
-                4,
+                2,
                 &xPlaneMoveTaskHandle);
 
     xTaskCreate(vShootTask, 
                 "Plane Move",
                 configMINIMAL_STACK_SIZE,
                 NULL,
-                4,
+                2,
                 &xShootTaskHandle);
 
     TimerHandle_t xBrickRefreshTimer =
@@ -47,15 +50,25 @@ int main(const char *argv[], int argc)
 
     TimerHandle_t xBulletRefreshTimer =
                 xTimerCreate("Bullet Refresh",
-                             pdMS_TO_TICKS(20),
+                             pdMS_TO_TICKS(100),
                              pdTRUE,
                              NULL,
                              vBulletRefreshTask);
 
-    if(xBrickRefreshTimer != NULL && xBulletRefreshTimer != NULL)
+    TimerHandle_t xPrintScreenTimer =
+                xTimerCreate("Bullet Refresh",
+                             pdMS_TO_TICKS(20),
+                             pdTRUE,
+                             NULL,
+                             vPrintScreenTask);
+
+    if(xBrickRefreshTimer != NULL && 
+       xBulletRefreshTimer != NULL &&
+       xPrintScreenTimer != NULL)
     {
         xTimerStart(xBrickRefreshTimer, 0);
         xTimerStart(xBulletRefreshTimer, 0);
+        xTimerStart(xPrintScreenTimer, 0);
     }
     vTaskStartScheduler();
     while(1);

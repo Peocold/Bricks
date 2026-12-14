@@ -1,10 +1,29 @@
 #include <stdio.h>
 #include <unistd.h>
+#include <termios.h>
 #include <FreeRTOS.h>
 #include <queue.h>
 #include <task.h>
 #include "print.h"
 #include "input.h"
+
+static struct termios g_old;
+static int g_term_saved = 0;
+
+void Term_Init(void)
+{
+    if(tcgetattr(STDIN_FILENO, &g_old) == -1)
+    {
+        return;
+    }
+    g_term_saved = 1;
+    struct termios t = g_old;
+    t.c_lflag &= ~(ICANON | ECHO);
+    // 非阻塞
+    t.c_cc[VMIN]  = 0;      
+    t.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &t);
+}
 
 void vReadKeyTask(void *pvParameter)
 {
@@ -49,7 +68,7 @@ void vReadKeyTask(void *pvParameter)
                     case 's': case 'S':
                     case 'a': case 'A':
                     case 'd': case 'D':
-                        xQueueSend(xMoveQueue, (void*)(&input), xDelay20ms);
+                        xQueueSendToBack(xMoveQueue, &input, xDelay20ms);
                         break;
                     case 'j': case 'J':
                         xTaskNotifyGive(xShootTaskHandle);
@@ -57,6 +76,8 @@ void vReadKeyTask(void *pvParameter)
                     default:
                         break;
                 }
+                break;
         }
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }

@@ -7,12 +7,49 @@
 #include "print.h"
 
 char Print_Content[GAME_WIDTH][GAME_HEIGHT];
-GameInfo_t GameInfo;
+GameInfo_t GameInfo =
+{
+    .score = 0,
+    .state = START,
+};
 Plane_t Plane =
 {
     .x = 16,
     .y = 16,
 };
+
+void Print_Init(void)
+{
+    for(int i = 0; i < 17; i++)
+    {
+        for(int j = 0; j < 36; j++)
+        {
+            Print_Content[i][j] = ' ';
+        }
+        Print_Content[i][36] = '\0';
+    }
+    Print_Content[Plane.y][Plane.x] = '=';
+    Print_Content[Plane.y][Plane.x+1] = '=';
+    printf("\033[8;18;18t");
+    printf("\033[2J\033[H");
+    fflush(stdout);
+}
+
+void vPrintScreenTask(TimerHandle_t xTimer)
+{
+    for(int i = 0; i < 17; i++)
+    {
+        if(i == 16)
+        {
+            printf("%s",Print_Content[i]);
+        }
+        else
+        {
+            printf("%s\n",Print_Content[i]);
+        }
+    }
+    fflush(stdout);
+}
 
 void vBrickRefreshTask(TimerHandle_t xTimer)
 {
