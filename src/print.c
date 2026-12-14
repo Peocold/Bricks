@@ -37,41 +37,47 @@ void Print_Init(void)
 
 void vPrintScreenTask(TimerHandle_t xTimer)
 {
-    for(int i = 0; i < 17; i++)
+    if(GameInfo.state == START)
     {
-        if(i == 16)
+        for(int i = 0; i < 17; i++)
         {
-            printf("%s",Print_Content[i]);
+            if(i == 16)
+            {
+                printf("%s",Print_Content[i]);
+            }
+            else
+            {
+                printf("%s\n",Print_Content[i]);
+            }
         }
-        else
-        {
-            printf("%s\n",Print_Content[i]);
-        }
+        fflush(stdout);
     }
-    fflush(stdout);
 }
 
 void vBrickRefreshTask(TimerHandle_t xTimer)
 {
-    for(int i = GAME_WIDTH - 2; i >= 0; i--)
+    if(GameInfo.state == START)
     {
-        for(int j = 0; j < GAME_HEIGHT - 1; j++)
+        for(int i = GAME_WIDTH - 2; i >= 0; i--)
         {
-            if(Print_Content[i][j] == '_')
+            for(int j = 0; j < GAME_HEIGHT - 1; j++)
             {
-                if(i == GAME_WIDTH - 2)
+                if(Print_Content[i][j] == '_')
                 {
-                    GameInfo.state = OVER;
-                    break;
+                    if(i == GAME_WIDTH - 2)
+                    {
+                        GameInfo.state = OVER;
+                        break;
+                    }
+                    Print_Content[i][j] = ' ';
+                    Print_Content[i+1][j] = '_';
                 }
-                Print_Content[i][j] = ' ';
-                Print_Content[i+1][j] = '_';
             }
         }
-    }
-    for(int i = 0; i < 5; i++)
-    {
-        Print_Content[0][rand() % 36] = '_';
+        for(int i = 0; i < 5; i++)
+        {
+            Print_Content[0][rand() % 36] = '_';
+        }
     }
 }
 
