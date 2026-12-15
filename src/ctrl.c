@@ -18,8 +18,11 @@ void vPlaneMoveTask(void *pvParameter)
             RxState = xQueueReceive(xMoveQueue, &CtrlKey, xDelay10ms);
             if(RxState > 0)
             {
+                /* 清空飞机旧位置 */
                 Print_Content[Plane.y][Plane.x] = ' ';
                 Print_Content[Plane.y][Plane.x+1] = ' ';
+
+                /* 映射新位置 */
                 switch(CtrlKey)
                 {
                     case 'w': case 'W':
@@ -49,6 +52,8 @@ void vPlaneMoveTask(void *pvParameter)
                     default:
                         break;
                 }
+
+                /* 将新位置填入界面 */
                 Print_Content[Plane.y][Plane.x] = '=';
                 Print_Content[Plane.y][Plane.x+1] = '=';
             }
@@ -66,6 +71,8 @@ void vShootTask(void *pvParameter)
         if(GameInfo.state == START)
         {
             uint32_t ulRxState = ulTaskNotifyTake(pdTRUE, xDelay10ms);
+
+            /* 接到通知即发弹 */
             if(ulRxState > 0)
             {
                 Print_Content[Plane.y-1][Plane.x] = '|';

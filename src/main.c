@@ -57,7 +57,7 @@ int main(const char *argv[], int argc)
 
     TimerHandle_t xPrintScreenTimer =
                 xTimerCreate("Bullet Refresh",
-                             pdMS_TO_TICKS(20),
+                             pdMS_TO_TICKS(15),
                              pdTRUE,
                              NULL,
                              vPrintScreenTask);
