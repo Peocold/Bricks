@@ -57,9 +57,17 @@ void vReadKeyTask(void *pvParameter)
                 {
                 }
                 input = EOF;
+                GameInfo.state = EXIT;
                 break;
             case 'p': case 'P':
                 GameInfo.state = PAUSE;
+                break;
+            case ' ':
+                if(GameInfo.state != START)
+                {
+                    Print_Init();
+                }
+                GameInfo.state = START;
                 break;
             default:
                 switch(input)

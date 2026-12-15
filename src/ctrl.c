@@ -29,7 +29,7 @@ void vPlaneMoveTask(void *pvParameter)
                         }
                         break;
                     case 's': case 'S':
-                        if(Plane.y < GAME_WIDTH - 1)
+                        if(Plane.y < GAME_HEIGHT - 1)
                         {
                             Plane.y++;
                         }
@@ -41,7 +41,7 @@ void vPlaneMoveTask(void *pvParameter)
                         }
                         break;
                     case 'd': case 'D':
-                        if(Plane.x < GAME_HEIGHT - 3)
+                        if(Plane.x < GAME_WIDTH - 3)
                         {
                             Plane.x++;
                         }

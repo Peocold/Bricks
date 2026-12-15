@@ -3,8 +3,15 @@
 
 #include <timers.h>
 
-#define GAME_WIDTH 17
-#define GAME_HEIGHT 37
+#define GAME_HEIGHT 17
+#define GAME_WIDTH 37
+
+typedef struct Runtime_struct_t
+{
+    uint32_t sec;
+    uint8_t min;
+    uint8_t hour;
+} Runtime_t;
 
 typedef enum
 {
@@ -16,6 +23,7 @@ typedef enum
 
 typedef struct GameInfo_struct_t
 {
+    Runtime_t Runtime;
     State_t state;
     int score;
 } GameInfo_t;
@@ -31,7 +39,7 @@ void vPrintScreenTask(TimerHandle_t xTimer);
 void vBrickRefreshTask(TimerHandle_t xTimer);
 void vBulletRefreshTask(TimerHandle_t xTimer);
 
-extern char Print_Content[17][37];
+extern char Print_Content[GAME_HEIGHT][GAME_WIDTH];
 extern GameInfo_t GameInfo;
 extern Plane_t Plane;
 

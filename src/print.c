@@ -6,12 +6,18 @@
 #include <timers.h>
 #include "print.h"
 
-char Print_Content[GAME_WIDTH][GAME_HEIGHT];
+char Print_Content[GAME_HEIGHT][GAME_WIDTH];
+
 GameInfo_t GameInfo =
 {
+    .Runtime.sec = 0,
+    .Runtime.min = 0,
+    .Runtime.hour = 0,
+
     .score = 0,
     .state = START,
 };
+
 Plane_t Plane =
 {
     .x = 16,
@@ -20,13 +26,13 @@ Plane_t Plane =
 
 void Print_Init(void)
 {
-    for(int i = 0; i < 17; i++)
+    for(int i = 0; i < GAME_HEIGHT; i++)
     {
-        for(int j = 0; j < 36; j++)
+        for(int j = 0; j < GAME_WIDTH - 1; j++)
         {
             Print_Content[i][j] = ' ';
         }
-        Print_Content[i][36] = '\0';
+        Print_Content[i][GAME_WIDTH - 1] = '\0';
     }
     Print_Content[Plane.y][Plane.x] = '=';
     Print_Content[Plane.y][Plane.x+1] = '=';
@@ -39,9 +45,17 @@ void vPrintScreenTask(TimerHandle_t xTimer)
 {
     if(GameInfo.state == START)
     {
-        for(int i = 0; i < 17; i++)
         {
-            if(i == 16)
+            printf("\033[3J\033[H");
+            fflush(stdout);
+            GameInfo.Runtime.min = GameInfo.Runtime.sec / 60;
+            GameInfo.Runtime.hour = GameInfo.Runtime.sec / 3600;
+             printf("Score:%07d       Runtime:%01dh%02dm%02ds\033[K\n",GameInfo.score,GameInfo.Runtime.hour,
+                    GameInfo.Runtime.min,GameInfo.Runtime.sec % 60);
+        }
+        for(int i = 0; i < GAME_HEIGHT; i++)
+        {
+            if(i == GAME_HEIGHT - 1)
             {
                 printf("%s",Print_Content[i]);
             }
@@ -56,15 +70,16 @@ void vPrintScreenTask(TimerHandle_t xTimer)
 
 void vBrickRefreshTask(TimerHandle_t xTimer)
 {
+    GameInfo.Runtime.sec++;
     if(GameInfo.state == START)
     {
-        for(int i = GAME_WIDTH - 2; i >= 0; i--)
+        for(int i = GAME_HEIGHT - 2; i >= 0; i--)
         {
-            for(int j = 0; j < GAME_HEIGHT - 1; j++)
+            for(int j = 0; j < GAME_WIDTH - 1; j++)
             {
                 if(Print_Content[i][j] == '_')
                 {
-                    if(i == GAME_WIDTH - 2)
+                    if(i == GAME_HEIGHT - 2)
                     {
                         GameInfo.state = OVER;
                         break;
@@ -76,16 +91,16 @@ void vBrickRefreshTask(TimerHandle_t xTimer)
         }
         for(int i = 0; i < 5; i++)
         {
-            Print_Content[0][rand() % 36] = '_';
+            Print_Content[0][rand() % (GAME_WIDTH - 1)] = '_';
         }
     }
 }
 
 void vBulletRefreshTask(TimerHandle_t xTimer)
 {
-    for(int i = 0; i < GAME_WIDTH; i++)
+    for(int i = 0; i < GAME_HEIGHT; i++)
     {
-        for(int j = 0; j < GAME_HEIGHT; j++)
+        for(int j = 0; j < GAME_WIDTH; j++)
         {
             if(Print_Content[i][j] == '|')
             {
