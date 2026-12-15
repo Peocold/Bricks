@@ -8,24 +8,23 @@
 
 char Print_Content[GAME_HEIGHT][GAME_WIDTH];
 
-GameInfo_t GameInfo =
-{
-    .Runtime.sec = 0,
-    .Runtime.min = 0,
-    .Runtime.hour = 0,
-
-    .score = 0,
-    .state = START,
-};
+GameInfo_t GameInfo;
 
 Plane_t Plane =
 {
     .x = 16,
-    .y = 16,
+    .y = 17,
 };
 
-void Print_Init(void)
+void Game_Init(void)
 {
+    GameInfo.Runtime.sec = 0;
+    GameInfo.Runtime.min = 0;
+    GameInfo.Runtime.hour = 0;
+
+    GameInfo.state = START;
+    GameInfo.score = 0;
+
     for(int i = 0; i < GAME_HEIGHT; i++)
     {
         for(int j = 0; j < GAME_WIDTH - 1; j++)
@@ -43,16 +42,20 @@ void Print_Init(void)
 
 void vPrintScreenTask(TimerHandle_t xTimer)
 {
+    printf("\033[3J\033[H");
+    fflush(stdout);
+
+    if(GameInfo.state == OVER)
+    {
+        printf("Score:%07d       GAME OVER!\033[K\n", GameInfo.score);
+    }
     if(GameInfo.state == START)
     {
-        {
-            printf("\033[3J\033[H");
-            fflush(stdout);
-            GameInfo.Runtime.min = GameInfo.Runtime.sec / 60;
-            GameInfo.Runtime.hour = GameInfo.Runtime.sec / 3600;
-             printf("Score:%07d       Runtime:%01dh%02dm%02ds\033[K\n",GameInfo.score,GameInfo.Runtime.hour,
-                    GameInfo.Runtime.min,GameInfo.Runtime.sec % 60);
-        }
+        GameInfo.Runtime.min = GameInfo.Runtime.sec / 60;
+        GameInfo.Runtime.hour = GameInfo.Runtime.sec / 3600;
+        printf("Score:%07d       Runtime:%01dh%02dm%02ds\033[K\n",GameInfo.score,
+               GameInfo.Runtime.hour, GameInfo.Runtime.min,GameInfo.Runtime.sec % 60);
+        
         for(int i = 0; i < GAME_HEIGHT; i++)
         {
             if(i == GAME_HEIGHT - 1)
@@ -98,22 +101,25 @@ void vBrickRefreshTask(TimerHandle_t xTimer)
 
 void vBulletRefreshTask(TimerHandle_t xTimer)
 {
-    for(int i = 0; i < GAME_HEIGHT; i++)
+    if(GameInfo.state == START)
     {
-        for(int j = 0; j < GAME_WIDTH; j++)
+        for(int i = 0; i < GAME_HEIGHT; i++)
         {
-            if(Print_Content[i][j] == '|')
+            for(int j = 0; j < GAME_WIDTH; j++)
             {
-                Print_Content[i][j] = ' ';
-                if(i > 0 && Print_Content[i-1][j] != '_')
+                if(Print_Content[i][j] == '|')
                 {
-                    Print_Content[i-1][j] = '|';
-                }
-                if(Print_Content[i-1][j] == '_')
-                {
-                    Print_Content[i-1][j] = ' ';
                     Print_Content[i][j] = ' ';
-                    GameInfo.score++;
+                    if(i > 0 && Print_Content[i-1][j] != '_')
+                    {
+                        Print_Content[i-1][j] = '|';
+                    }
+                    if(Print_Content[i-1][j] == '_')
+                    {
+                        Print_Content[i-1][j] = ' ';
+                        Print_Content[i][j] = ' ';
+                        GameInfo.score++;
+                    }
                 }
             }
         }

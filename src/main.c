@@ -16,7 +16,7 @@ TaskHandle_t xShootTaskHandle = NULL;
 int main(const char *argv[], int argc)
 {
     Term_Init();
-    Print_Init();
+    Game_Init();
     
     xMoveQueue = xQueueCreate(5, sizeof(uint8_t));
 
@@ -50,7 +50,7 @@ int main(const char *argv[], int argc)
 
     TimerHandle_t xBulletRefreshTimer =
                 xTimerCreate("Bullet Refresh",
-                             pdMS_TO_TICKS(100),
+                             pdMS_TO_TICKS(50),
                              pdTRUE,
                              NULL,
                              vBulletRefreshTask);
@@ -70,6 +70,7 @@ int main(const char *argv[], int argc)
         xTimerStart(xBulletRefreshTimer, 0);
         xTimerStart(xPrintScreenTimer, 0);
     }
+
     vTaskStartScheduler();
     while(1);
 }

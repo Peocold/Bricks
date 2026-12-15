@@ -7,7 +7,7 @@
 
 void vPlaneMoveTask(void *pvParameter)
 {
-    const TickType_t xDelay20ms = pdMS_TO_TICKS(20);
+    const TickType_t xDelay10ms = pdMS_TO_TICKS(10);
     BaseType_t RxState = pdFALSE;
     uint8_t CtrlKey = 0;
     
@@ -15,7 +15,7 @@ void vPlaneMoveTask(void *pvParameter)
     {
         if(GameInfo.state == START)
         {
-            RxState = xQueueReceive(xMoveQueue, &CtrlKey, xDelay20ms);
+            RxState = xQueueReceive(xMoveQueue, &CtrlKey, xDelay10ms);
             if(RxState > 0)
             {
                 Print_Content[Plane.y][Plane.x] = ' ';
@@ -53,25 +53,25 @@ void vPlaneMoveTask(void *pvParameter)
                 Print_Content[Plane.y][Plane.x+1] = '=';
             }
         }
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(5));
     }
 }
 
 void vShootTask(void *pvParameter)
 {
-    const TickType_t xDelay20ms = pdMS_TO_TICKS(20);
+    const TickType_t xDelay10ms = pdMS_TO_TICKS(10);
     
     for(;;)
     {
         if(GameInfo.state == START)
         {
-            uint32_t ulRxState = ulTaskNotifyTake(pdTRUE, xDelay20ms);
+            uint32_t ulRxState = ulTaskNotifyTake(pdTRUE, xDelay10ms);
             if(ulRxState > 0)
             {
                 Print_Content[Plane.y-1][Plane.x] = '|';
                 Print_Content[Plane.y-1][Plane.x+1] = '|';
             }
         }
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(5));
     }
 }

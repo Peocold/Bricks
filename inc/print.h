@@ -3,7 +3,7 @@
 
 #include <timers.h>
 
-#define GAME_HEIGHT 17
+#define GAME_HEIGHT 18
 #define GAME_WIDTH 37
 
 typedef struct Runtime_struct_t
@@ -18,7 +18,6 @@ typedef enum
     START,
     PAUSE,
     OVER,
-    EXIT,
 } State_t;
 
 typedef struct GameInfo_struct_t
@@ -34,7 +33,7 @@ typedef struct Plane_struct_t
     uint8_t y;
 } Plane_t;
 
-void Print_Init(void);
+void Game_Init(void);
 void vPrintScreenTask(TimerHandle_t xTimer);
 void vBrickRefreshTask(TimerHandle_t xTimer);
 void vBulletRefreshTask(TimerHandle_t xTimer);

@@ -43,32 +43,23 @@ void vReadKeyTask(void *pvParameter)
         input = first_byte;
         switch (input)
         {
-            case KEY_EXIT:
-                unsigned char next_byte;
-                ssize_t next_count = read(STDIN_FILENO, &next_byte, 1);
-                // 读取到ESC 
-                if(next_count <= 0 || next_byte != '[')
-                {
-                    GameInfo.state = EXIT;
-                }
-                // 把第三个字节读掉
-                unsigned char arrow_byte;
-                if(read(STDIN_FILENO, &arrow_byte, 1) < 0)
-                {
-                }
-                input = EOF;
-                GameInfo.state = EXIT;
-                break;
             case 'p': case 'P':
-                GameInfo.state = PAUSE;
+                if(GameInfo.state == START)
+                {
+                    GameInfo.state = PAUSE;
+                }
                 break;
             case ' ':
-                if(GameInfo.state != START)
+                if(GameInfo.state == OVER)
                 {
-                    Print_Init();
+                    Game_Init();
+                    break;
                 }
-                GameInfo.state = START;
-                break;
+                else
+                {
+                    GameInfo.state = START;
+                    break;
+                }
             default:
                 switch(input)
                 {
