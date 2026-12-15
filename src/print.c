@@ -35,7 +35,7 @@ void Game_Init(void)
     }
     Print_Content[Plane.y][Plane.x] = '=';
     Print_Content[Plane.y][Plane.x+1] = '=';
-    printf("\033[8;18;18t");
+    printf("\033[8;19;18t");
     printf("\033[2J\033[H");
     fflush(stdout);
 }
